@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚇 Московское метро | Статус работы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0a0f1a 0%, #0f172a 100%);
+            color: #e2e8f0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .status-card {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .status-icon {
+            font-size: 4rem;
+            margin-bottom: 12px;
+        }
+        
+        .status-message {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .status-working { color: #22c55e; }
+        .status-preparing { color: #eab308; }
+        .status-closed { color: #ef4444; }
+        
+        .section {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .section h2 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .lines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        
+        .line-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            border-left: 4px solid;
+        }
+        
+        .warning {
+            background: #f59e0b20;
+            border-left: 4px solid #f59e0b;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .stations-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .station-tag {
+            background: #ef444420;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #f87171;
+        }
+        
+        .exit-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .schedule-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .refresh-btn {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        
+        .footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #475569;
+            margin-top: 30px;
+            padding: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .status-message { font-size: 1.2rem; }
+            h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚇 Московский метрополитен</h1>
+            <div id="datetime" style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px;"></div>
+        </div>
+        
+        <div class="status-card">
+            <div class="status-icon" id="statusIcon">🚇✅</div>
+            <div class="status-message" id="statusMessage">Загрузка...</div>
+            <div class="work-time" style="margin-top: 12px;">⏰ Режим работы: ежедневно с 05:30 до 01:00</div>
+            <button class="refresh-btn" onclick="location.reload()">🔄 Обновить</button>
+        </div>
+        
+        <div id="closedSection"></div>
+        <div id="closedExits"></div>
+        
+        <div class="section">
+            <h2>📊 Линии метро</h2>
+            <div class="lines-grid" id="lines"></div>
+        </div>
+        
+        <div class="section">
+            <h2>💰 Тарифы 2026</h2>
+            <div class="schedule-row"><span>Биометрия:</span><span>71 ₽</span></div>
+            <div class="schedule-row"><span>Тройка:</span><span>75 ₽</span></div>
+            <div class="schedule-row"><span>Банковская карта:</span><span>83 ₽</span></div>
+        </div>
+        
+        <div class="footer">
+            🚇 Данные обновляются автоматически<br>
+            <span id="footerDate"></span>
+        </div>
+    </div>
+    
+    <script>
+        const LINES = {
+            "1": {"name": "Сокольническая", "color": "#E31E24", "emoji": "🔴"},
+            "2": {"name": "Замоскворецкая", "color": "#3A9B43", "emoji": "🟢"},
+            "3": {"name": "Арбатско-Покровская", "color": "#1C69B4", "emoji": "🔵"},
+            "4": {"name": "Филёвская", "color": "#AACF53", "emoji": "🟡"},
+            "5": {"name": "Кольцевая", "color": "#915A2C", "emoji": "🟤"},
+            "6": {"name": "Калужско-Рижская", "color": "#F7941E", "emoji": "🟠"},
+            "7": {"name": "Таганско-Краснопресненская", "color": "#7C2D7D", "emoji": "🟣"},
+            "8": {"name": "Калининская", "color": "#F4B236", "emoji": "🟡"},
+            "9": {"name": "Серпуховско-Тимирязевская", "color": "#9B9B9B", "emoji": "⚪"},
+            "10": {"name": "Люблинско-Дмитровская", "color": "#AACF53", "emoji": "🟢"},
+            "11": {"name": "Большая кольцевая", "color": "#A87B3E", "emoji": "🟠"},
+            "12": {"name": "Бутовская", "color": "#1C69B4", "emoji": "🔵"},
+            "14": {"name": "МЦК", "color": "#F7941E", "emoji": "🟠"},
+            "15": {"name": "Некрасовская", "color": "#AACF53", "emoji": "🟢"}
+        };
+        
+        const CLOSED_SECTION = {
+            "stations": ["Проспект Вернадского", "Юго-Западная", "Тропарёво", "Румянцево", "Саларьево", "Филатов Луг", "Прокшино", "Ольховая", "Коммунарка"],
+            "until": "20 июля 2026"
+        };
+        
+        const CLOSED_EXITS = [
+            "Лубянка (выходы №2–5 до 01.06.2026)",
+            "Каширская (выходы №3–4 до 09.09.2026)",
+            "Курская (выход №1 до 05.09.2026)",
+            "Славянский бульвар (выход №3)",
+            "Киевская (выход №1 до 01.09.2026)"
+        ];
+        
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('datetime').innerHTML = now.toLocaleString('ru-RU');
+            document.getElementById('footerDate').innerHTML = '📅 ' + now.toLocaleDateString('ru-RU');
+        }
+        
+        function getMetroStatus() {
+            const now = new Date();
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+            
+            if (hour >= 5 && hour < 24) {
+                if (hour === 5 && minute < 30) {
+                    return { type: "preparing", message: "🌅 Метро готовится к открытию", icon: "🌅⏳" };
+                }
+                return { type: "working", message: "🚇 Метро работает в штатном режиме", icon: "🚇✅" };
+            } else if (hour === 0 && minute < 30) {
+                return { type: "working", message: "🌙 Метро работает (последние поезда)", icon: "🌙🚇" };
+            }
+            return { type: "closed", message: "💤 Метро закрыто (открытие в 5:30)", icon: "💤❌" };
+        }
+        
+        function renderLines() {
+            const container = document.getElementById('lines');
+            container.innerHTML = Object.values(LINES).map(line => `
+                <div class="line-item" style="border-left-color: ${line.color}">
+                    <span>${line.emoji}</span>
+                    <span>${line.name}</span>
+                    <span style="margin-left: auto; color: #22c55e;">✓</span>
+                </div>
+            `).join('');
+        }
+        
+        function renderClosedSection() {
+            const now = new Date();
+            const closeDate = new Date(2026, 6, 20);
+            if (now <= closeDate) {
+                document.getElementById('closedSection').innerHTML = `
+                    <div class="warning">
+                        <h3>⚠️ Закрытый участок Сокольнической линии</h3>
+                        <p>Закрыты станции до ${CLOSED_SECTION.until}</p>
+                        <div class="stations-list">
+                            ${CLOSED_SECTION.stations.map(s => `<span class="station-tag">${s}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        function renderClosedExits() {
+            document.getElementById('closedExits').innerHTML = `
+                <div class="section">
+                    <h2>🚪 Закрытые выходы</h2>
+                    ${CLOSED_EXITS.map(exit => `<div class="exit-item">${exit}</div>`).join('')}
+                </div>
+            `;
+        }
+        
+        function updateStatus() {
+            const status = getMetroStatus();
+            document.getElementById('statusIcon').innerHTML = status.icon;
+            document.getElementById('statusMessage').innerHTML = status.message;
+            document.getElementById('statusMessage').className = `status-message status-${status.type}`;
+        }
+        
+        updateDateTime();
+        updateStatus();
+        renderLines();
+        renderClosedSection();
+        renderClosedExits();
+        
+        setInterval(updateDateTime, 1000);
+        setInterval(updateStatus, 60000);
+    </script>
+</body>
+</html>
